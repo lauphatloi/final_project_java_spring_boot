@@ -4,7 +4,7 @@ FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 
 # Copy only the project code
-COPY . .
+COPY src/main/java/com/example/admin .
 
 # Build the JAR file (Skip tests to save time and avoid errors)
 RUN mvn clean package -DskipTests
