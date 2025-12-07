@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">Fashion Journal Admin</a>
+        <a href="/admin/logout" class="btn btn-outline-light btn-sm">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Manage Posts</h2>
+        <div>
+            <a href="/admin/categories" class="btn btn-secondary me-2">Manage Categories</a>
+            <a href="/admin/create" class="btn btn-success">+ New Post</a>
+        </div>
+    </div>
+
+    <!-- Post List Table -->
+    <table class="table table-bordered table-hover shadow-sm bg-white">
+        <thead class="table-light">
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Author</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="post : ${posts}">
+            <td th:text="${post.title}">Summer Trends</td>
+            <td><span class="badge bg-info" th:text="${post.category}">Casual</span></td>
+            <td th:text="${post.authorName}">Admin</td>
+            <td th:text="${#dates.format(post.createdDate, 'dd-MM-yyyy')}">25-11-2024</td>
+            <td>
+                <a th:href="@{/admin/edit/{id}(id=${post.id})}" class="btn btn-sm btn-primary">Edit</a>
+                <a th:href="@{/admin/delete/{id}(id=${post.id})}" class="btn btn-sm btn-danger"
+                   onclick="return confirm('Are you sure?')">Delete</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

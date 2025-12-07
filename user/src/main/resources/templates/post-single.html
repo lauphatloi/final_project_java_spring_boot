@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${post.title}">Post Detail</title>
+    <!-- Copy same CSS links from index.html -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+<div class="site-wrap">
+    <div class="container mt-5">
+        <a href="/" class="btn btn-outline-secondary mb-3">&larr; Back to Home</a>
+
+        <!-- Post Content -->
+        <div class="bg-white p-5 shadow-sm">
+            <img th:if="${post.imageUrl}" th:src="${post.imageUrl}" class="img-fluid mb-4 w-100" style="max-height: 500px; object-fit: cover;">
+            <h1 th:text="${post.title}">Title</h1>
+            <div class="text-muted mb-4">
+                Category: <span class="badge badge-info" th:text="${post.category}"></span> |
+                Date: <span th:text="${#dates.format(post.createdAt, 'dd MMM yyyy')}"></span>
+            </div>
+
+            <div class="post-content" th:utext="${post.content}">
+                <!-- utext handles HTML content -->
+            </div>
+        </div>
+
+        <!-- COMMENT SECTION (Requirement A) -->
+        <div class="mt-5 p-5 bg-white shadow-sm">
+            <h3>Comments</h3>
+            <hr>
+
+            <!-- List Comments -->
+            <div th:each="c : ${comments}" class="media mb-3 border-bottom pb-3">
+                <div class="media-body">
+                    <h5 class="mt-0" th:text="${c.userName}">User</h5>
+                    <small class="text-muted" th:text="${c.userEmail}"></small>
+                    <p th:text="${c.content}">Comment content</p>
+                </div>
+            </div>
+
+            <!-- Add Comment Form -->
+            <h4 class="mt-5">Leave a Comment</h4>
+            <form th:action="@{/post/{id}/comment(id=${post.id})}" method="post" th:object="${newComment}">
+                <div class="form-group">
+                    <label>Name (Required)</label>
+                    <input type="text" name="userName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email (Required)</label>
+                    <input type="email" name="userEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Comment</label>
+                    <textarea name="content" class="form-control" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

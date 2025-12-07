@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Post Editor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between">
+                    <h4 class="mb-0" th:text="${post.id == null ? 'Write New Article' : 'Edit Article'}"></h4>
+                    <a href="/admin/dashboard" class="btn btn-light btn-sm">Close</a>
+                </div>
+                <div class="card-body">
+
+                    <form action="/admin/save" method="post" enctype="multipart/form-data" th:object="${post}">
+                        <input type="hidden" th:field="*{id}" />
+                        <input type="hidden" th:field="*{imageUrl}" />
+
+                        <div class="row">
+                            <!-- Left Column: Content -->
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Title</label>
+                                    <input type="text" th:field="*{title}" class="form-control form-control-lg" placeholder="Enter catchy title..." required>
+                                </div>
+
+                                <!-- AI Tool -->
+                                <div class="alert alert-info d-flex align-items-center">
+                                    <input type="text" id="aiTopic" class="form-control me-2" placeholder="Ask AI for ideas (e.g. Winter Trends)...">
+                                    <button type="button" class="btn btn-dark" onclick="askAI()">Generate</button>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Short Description</label>
+                                    <textarea th:field="*{shortDescription}" class="form-control" rows="3"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Main Content</label>
+                                    <textarea th:field="*{content}" class="form-control" rows="10" placeholder="Write your article here..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Settings -->
+                            <div class="col-md-4 border-start">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Category</label>
+                                    <select th:field="*{category}" class="form-select">
+                                        <!-- This loops through categories sent from Controller -->
+                                        <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Cover Image</label>
+                                    <input type="file" name="imageFile" class="form-control">
+                                    <div th:if="${post.imageUrl != null}" class="mt-2">
+                                        <img th:src="${post.imageUrl}" class="img-thumbnail" width="100%">
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2 mt-5">
+                                    <button type="submit" class="btn btn-success btn-lg">Publish Article</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function askAI() {
+        let topic = document.getElementById("aiTopic").value;
+        if(!topic) return alert("Please enter a topic!");
+
+        // Mock AI call
+        fetch('/admin/api/ai-suggest?topic=' + topic)
+            .then(res => res.json())
+            .then(data => {
+                let idea = data.suggestion;
+                if(confirm("AI Suggestion:\n" + idea + "\n\nUse this as title?")) {
+                    document.querySelector('input[name="title"]').value = "AI Trend: " + topic + " 2025";
+                }
+            });
+    }
+</script>
+</body>
+</html>

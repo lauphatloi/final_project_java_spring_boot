@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Fashion Journal</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Add TH:HREF to all links to ensure they load correctly -->
+    <link href="https://fonts.googleapis.com/css?family=B612+Mono|Cabin:400,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/fonts/icomoon/style.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/jquery-ui.css}">
+    <link rel="stylesheet" th:href="@{/css/owl.carousel.min.css}">
+    <link rel="stylesheet" th:href="@{/css/owl.theme.default.min.css}">
+    <link rel="stylesheet" th:href="@{/css/jquery.fancybox.min.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap-datepicker.css}">
+    <link rel="stylesheet" th:href="@{/fonts/flaticon/font/flaticon.css}">
+    <link rel="stylesheet" th:href="@{/css/aos.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body data-spy="scroll" data-target=".site-navbar-target" data-offset="300">
+
+<div class="site-wrap">
+
+    <div class="header-top">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-12 col-lg-6 d-flex">
+                    <a href="/" class="site-logo">Fashion Journal</a>
+                    <a href="#" class="ml-auto d-inline-block d-lg-none site-menu-toggle js-menu-toggle text-black"><span class="icon-menu h3"></span></a>
+                </div>
+                <div class="col-12 col-lg-6 ml-auto d-flex">
+                    <!-- ADMIN LOGIN -->
+                    <div class="ml-md-auto top-social d-none d-lg-inline-block">
+                        <a href="http://localhost:8082/admin/login" class="btn btn-sm btn-dark text-white" style="border-radius: 20px;">
+                            <span class="icon-user"></span> Admin Login
+                        </a>
+                    </div>
+                    <!-- SEARCH FORM -->
+                    <form action="/search" method="get" class="search-form d-inline-block">
+                        <div class="d-flex">
+                            <input type="text" name="keyword" class="form-control" placeholder="Search news...">
+                            <button type="submit" class="btn btn-secondary"><span class="icon-search"></span></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIGATION (Requirement B - Dynamic Categories) -->
+        <div class="site-navbar py-2 js-sticky-header site-navbar-target d-none pl-0 d-lg-block" role="banner">
+            <div class="container">
+                <div class="d-flex align-items-center">
+                    <div class="mr-auto">
+                        <nav class="site-navigation position-relative text-right" role="navigation">
+                            <ul class="site-menu main-menu js-clone-nav mr-auto d-none pl-0 d-lg-block">
+                                <li><a href="/" class="nav-link text-left">Home</a></li>
+
+                                <!-- Loop Categories -->
+                                <li th:each="cat : ${categories}">
+                                    <a th:href="@{/category/{name}(name=${cat.name})}"
+                                       class="nav-link text-left" th:text="${cat.name}">Category</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURED SLIDER -->
+    <div class="site-section py-0">
+        <div class="owl-carousel hero-slide owl-style">
+            <div class="site-section" th:each="post : ${featured}">
+                <div class="container">
+                    <div class="half-post-entry d-block d-lg-flex bg-light">
+                        <!-- Image Check -->
+                        <div class="img-bg" th:style="'background-image: url(' + ${post.imageUrl} + ')'"></div>
+                        <div class="contents">
+                            <span class="caption">Featured</span>
+                            <h2><a th:href="@{/post/{id}(id=${post.id})}" th:text="${post.title}">Title</a></h2>
+                            <p class="mb-3" th:text="${post.shortDescription}">Desc</p>
+                            <div class="post-meta">
+                                <span class="d-block" th:text="${post.authorName}">Admin</span>
+                                <span class="date-read" th:text="${#dates.format(post.createdAt, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN POST LIST -->
+    <div class="site-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="section-title">
+                        <h2 th:text="${categoryName != null} ? 'Category: ' + ${categoryName} : 'Latest News'">Latest News</h2>
+                        <h2 th:if="${keyword}" th:text="'Search Results for: ' + ${keyword}"></h2>
+                    </div>
+
+                    <!-- Loop All Posts -->
+                    <div class="post-entry-2 d-flex" th:each="post : ${posts}">
+                        <div class="thumbnail order-md-2" th:style="'background-image: url(' + ${post.imageUrl} + ')'"></div>
+                        <div class="contents order-md-1 pl-0">
+                            <h2><a th:href="@{/post/{id}(id=${post.id})}" th:text="${post.title}">Title</a></h2>
+                            <p class="mb-3" th:text="${post.shortDescription}">Description...</p>
+                            <div class="post-meta">
+                                <span class="badge badge-primary" th:text="${post.category}">Cat</span>
+                                <span class="date-read" th:text="${#dates.format(post.createdAt, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SIDEBAR (Popular/Trending) -->
+                <div class="col-lg-4">
+                    <div class="section-title">
+                        <h2>Trending</h2>
+                    </div>
+                    <!-- Just showing the same featured posts as trending for now -->
+                    <div class="trend-entry d-flex" th:each="post, iter : ${featured}">
+                        <div class="number align-self-start" th:text="'0' + ${iter.count}">01</div>
+                        <div class="trend-contents">
+                            <h2><a th:href="@{/post/{id}(id=${post.id})}" th:text="${post.title}">Title</a></h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="copyright">
+                        <p>Copyright &copy; 2025 Fashion Journal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/jquery-3.3.1.min.js}"></script>
+<script th:src="@{/js/jquery-migrate-3.0.1.min.js}"></script>
+<script th:src="@{/js/jquery-ui.js}"></script>
+<script th:src="@{/js/popper.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+<script th:src="@{/js/owl.carousel.min.js}"></script>
+<script th:src="@{/js/jquery.stellar.min.js}"></script>
+<script th:src="@{/js/jquery.countdown.min.js}"></script>
+<script th:src="@{/js/bootstrap-datepicker.min.js}"></script>
+<script th:src="@{/js/jquery.easing.1.3.js}"></script>
+<script th:src="@{/js/aos.js}"></script>
+<script th:src="@{/js/jquery.fancybox.min.js}"></script>
+<script th:src="@{/js/jquery.sticky.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>
