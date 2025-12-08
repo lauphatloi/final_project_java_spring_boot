@@ -2,19 +2,23 @@
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 
-# 1. Copy pom.xml and src separately (Safer than COPY . .)
+# Copy configuration and source code
 COPY pom.xml .
 COPY src ./src
 
-# 2. Debug: List files to prove they exist (This will show in logs)
-RUN ls -la
-
-# 3. Build the JAR
+# Build the JAR
 RUN mvn clean package -DskipTests
 
 # --- STAGE 2: RUN ---
 FROM eclipse-temurin:17-jdk-alpine
 WORKDIR /app
+
+# Copy the built JAR
 COPY --from=build /app/target/*.jar app.jar
+
+# Create uploads folder
 RUN mkdir uploads
-ENTRYPOINT ["java", "-Dspring.data.mongodb.uri=mongodb+srv://admin:admin123@cluster0.abcde.mongodb.net/fashion_db?retryWrites=true&w=majority", "-jar", "app.jar"]
+
+# --- HERE IS THE HARDCODED CONNECTION ---
+# I added '/fashion_db' to your link so it connects to the right database
+ENTRYPOINT ["java", "-Dspring.data.mongodb.uri=mongodb+srv://admin:admin123@fashiondb.8qqyg7i.mongodb.net/fashion_db?appName=fashionDB", "-jar", "app.jar"]
