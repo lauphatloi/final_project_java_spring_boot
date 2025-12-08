@@ -1,24 +1,20 @@
 # --- STAGE 1: BUILD ---
-# Use Maven to build the code
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 
-# Copy only the project code
-COPY src/main/java/com/example/admin .
+# 1. Copy pom.xml and src separately (Safer than COPY . .)
+COPY pom.xml .
+COPY src ./src
 
-# Build the JAR file (Skip tests to save time and avoid errors)
+# 2. Debug: List files to prove they exist (This will show in logs)
+RUN ls -la
+
+# 3. Build the JAR
 RUN mvn clean package -DskipTests
 
 # --- STAGE 2: RUN ---
-# Use a smaller Java image to run the app
 FROM eclipse-temurin:17-jdk-alpine
 WORKDIR /app
-
-# Copy the JAR file from the build stage
 COPY --from=build /app/target/*.jar app.jar
-
-# Create the uploads folder for images
 RUN mkdir uploads
-
-# Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]
