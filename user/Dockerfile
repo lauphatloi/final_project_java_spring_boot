@@ -1,7 +1,15 @@
 # --- STAGE 1: BUILD ---
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
-COPY . .
+
+# 1. Copy pom.xml and src separately (Safer than COPY . .)
+COPY pom.xml .
+COPY src ./src
+
+# 2. Debug: List files to prove they exist (This will show in logs)
+RUN ls -la
+
+# 3. Build the JAR
 RUN mvn clean package -DskipTests
 
 # --- STAGE 2: RUN ---
@@ -10,4 +18,3 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 RUN mkdir uploads
 ENTRYPOINT ["java", "-jar", "app.jar"]
-
