@@ -17,4 +17,4 @@ FROM eclipse-temurin:17-jdk-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 RUN mkdir uploads
-ENTRYPOINT ["sh", "-c", "java -Dspring.data.mongodb.uri=${MONGODB_URI} -jar app.jar"]
+ENTRYPOINT ["java", "-Dspring.data.mongodb.uri=mongodb+srv://admin:admin123@cluster0.abcde.mongodb.net/fashion_db?retryWrites=true&w=majority", "-jar", "app.jar"]
