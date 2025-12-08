@@ -19,6 +19,5 @@ COPY --from=build /app/target/*.jar app.jar
 # Create uploads folder
 RUN mkdir uploads
 
-# --- HERE IS THE HARDCODED CONNECTION ---
-# I added '/fashion_db' to your link so it connects to the right database
-ENTRYPOINT ["java", "-Dspring.data.mongodb.uri=mongodb+srv://admin:admin123@fashiondb.8qqyg7i.mongodb.net/fashion_db?appName=fashionDB", "-jar", "app.jar"]
+ENV MONGODB_URI="mongodb+srv://admin:admin123@fashiondb.8qqyg7i.mongodb.net/fashion_db?appName=fashionDB"
+ENTRYPOINT ["java", "-jar", "app.jar"]
